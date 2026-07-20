@@ -1,0 +1,56 @@
+table: event_type_taxonomy
+semantic_type: orisk:EventTypeCategory
+description: >
+  Reference taxonomy of operational risk event types (Basel Level 1 / Level 2
+  categories: Internal Fraud, External Fraud, Employment Practices, Clients &
+  Business Practices, Damage to Physical Assets, Business Disruption & System
+  Failures, Execution/Delivery/Process Management). Used to classify
+  scenarios and loss events.
+grain: One row per Level 2 event sub-category.
+primary_key: event_type_id
+tags: [taxonomy, basel, reference-data, event-type]
+
+columns:
+  - name: event_type_id
+    type: string
+    semantic_uri: orisk:hasEventTypeId
+    description: Unique identifier for the event type (e.g. EL2-101).
+    nullable: false
+  - name: level1_code
+    type: string
+    semantic_uri: orisk:hasLevel1Code
+    description: Basel Level 1 category code (e.g. EL1-INTFRAUD).
+    nullable: false
+  - name: level1_name
+    type: enum
+    semantic_uri: orisk:hasLevel1Name
+    description: Basel Level 1 category name.
+    nullable: false
+    enum_values:
+      - Internal Fraud
+      - External Fraud
+      - Employment Practices and Workplace Safety
+      - Clients, Products and Business Practices
+      - Damage to Physical Assets
+      - Business Disruption and System Failures
+      - Execution, Delivery and Process Management
+  - name: level2_code
+    type: string
+    semantic_uri: orisk:hasLevel2Code
+    description: Basel Level 2 sub-category code.
+    nullable: true
+  - name: level2_name
+    type: string
+    semantic_uri: orisk:hasLevel2Name
+    description: Basel Level 2 sub-category name.
+    nullable: true
+  - name: description
+    type: text
+    semantic_uri: orisk:hasDescription
+    description: Narrative description of the event type.
+    nullable: true
+  - name: basel_reference
+    type: string
+    semantic_uri: orisk:hasRegulatoryReference
+    description: Reference citation to Basel framework paragraph/annex.
+    nullable: true

@@ -1,0 +1,57 @@
+table: control_assessment
+semantic_type: orisk:Control
+description: >
+  Controls (from the Risk & Control Self-Assessment / RCSA process) that
+  mitigate a given scenario, along with design and operating effectiveness
+  ratings used to move from inherent to residual risk.
+grain: One row per control instance mapped to a scenario.
+primary_key: control_id
+foreign_keys:
+  - column: scenario_id
+    references: scenario_inventory.scenario_id
+tags: [rcsa, controls, mitigation]
+
+columns:
+  - name: control_id
+    type: string
+    semantic_uri: orisk:hasControlId
+    description: Unique identifier for the control.
+    nullable: false
+  - name: scenario_id
+    type: string
+    semantic_uri: orisk:mitigatesScenario
+    description: Foreign key to the scenario this control mitigates.
+    nullable: false
+  - name: control_name
+    type: string
+    semantic_uri: orisk:hasControlName
+    description: Short name of the control.
+    nullable: false
+  - name: control_type
+    type: enum
+    semantic_uri: orisk:hasControlType
+    description: Point in the risk lifecycle at which the control acts.
+    nullable: false
+    enum_values: [preventive, detective, corrective]
+  - name: design_effectiveness
+    type: enum
+    semantic_uri: orisk:hasDesignEffectiveness
+    description: Rating of whether the control, as designed, would work if operating as intended.
+    nullable: false
+    enum_values: [effective, partially_effective, ineffective, not_assessed]
+  - name: operating_effectiveness
+    type: enum
+    semantic_uri: orisk:hasOperatingEffectiveness
+    description: Rating of whether the control actually operated effectively in practice.
+    nullable: false
+    enum_values: [effective, partially_effective, ineffective, not_assessed]
+  - name: last_tested_date
+    type: date
+    semantic_uri: orisk:hasLastTestedDate
+    description: Date the control was last tested (e.g. by 2nd/3rd line).
+    nullable: true
+  - name: owner
+    type: string
+    semantic_uri: orisk:hasOwner
+    description: Individual/function accountable for the control.
+    nullable: false

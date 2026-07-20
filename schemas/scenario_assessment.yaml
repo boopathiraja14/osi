@@ -1,0 +1,80 @@
+table: scenario_assessment
+semantic_type: orisk:ScenarioAssessment
+description: >
+  Point-in-time expert-judgment assessment of a scenario, typically produced
+  in a scenario workshop: frequency estimate and severity distribution
+  (min/likely/max), for both inherent and residual risk.
+grain: One row per (scenario, assessment_date, inherent_or_residual) combination.
+primary_key: assessment_id
+foreign_keys:
+  - column: scenario_id
+    references: scenario_inventory.scenario_id
+tags: [scenario-analysis, workshop, expert-judgment, frequency, severity]
+
+columns:
+  - name: assessment_id
+    type: string
+    semantic_uri: orisk:hasAssessmentId
+    description: Unique identifier for this assessment record.
+    nullable: false
+  - name: scenario_id
+    type: string
+    semantic_uri: orisk:assessesScenario
+    description: Foreign key to the scenario being assessed.
+    nullable: false
+  - name: assessment_date
+    type: date
+    semantic_uri: orisk:hasAssessmentDate
+    description: Date the workshop/assessment took place.
+    nullable: false
+  - name: workshop_participants
+    type: integer
+    semantic_uri: orisk:hasParticipantCount
+    description: Number of subject-matter experts participating.
+    nullable: true
+  - name: frequency_estimate_per_year
+    type: decimal
+    semantic_uri: orisk:hasFrequencyEstimate
+    description: Expected number of occurrences per year.
+    nullable: false
+    unit: events/year
+  - name: severity_min
+    type: decimal
+    semantic_uri: orisk:hasSeverityMin
+    description: Minimum plausible loss amount.
+    nullable: false
+    unit: currency
+  - name: severity_likely
+    type: decimal
+    semantic_uri: orisk:hasSeverityLikely
+    description: Most-likely (modal) loss amount.
+    nullable: false
+    unit: currency
+  - name: severity_max
+    type: decimal
+    semantic_uri: orisk:hasSeverityMax
+    description: Maximum plausible (tail) loss amount.
+    nullable: false
+    unit: currency
+  - name: currency
+    type: string
+    semantic_uri: orisk:hasCurrency
+    description: ISO 4217 currency code for severity fields.
+    nullable: false
+  - name: confidence_level
+    type: decimal
+    semantic_uri: orisk:hasConfidenceLevel
+    description: Confidence level associated with severity_max (e.g. 0.999).
+    nullable: true
+    unit: probability
+  - name: inherent_or_residual
+    type: enum
+    semantic_uri: orisk:hasRiskLens
+    description: Whether the estimate assumes no controls (inherent) or current controls (residual).
+    nullable: false
+    enum_values: [inherent, residual]
+  - name: rationale
+    type: text
+    semantic_uri: orisk:hasRationale
+    description: Narrative justification for the estimates given.
+    nullable: true

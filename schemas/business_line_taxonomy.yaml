@@ -1,0 +1,47 @@
+table: business_line_taxonomy
+semantic_type: orisk:BusinessLineCategory
+description: >
+  Reference taxonomy of business lines used for operational risk
+  segmentation (Basel standardized business lines: Corporate Finance,
+  Trading & Sales, Retail Banking, Commercial Banking, Payment & Settlement,
+  Agency Services, Asset Management, Retail Brokerage).
+grain: One row per business line.
+primary_key: business_line_id
+tags: [taxonomy, basel, reference-data, business-line]
+
+columns:
+  - name: business_line_id
+    type: string
+    semantic_uri: orisk:hasBusinessLineId
+    description: Unique identifier for the business line (e.g. BL-TRADSALES).
+    nullable: false
+  - name: level1_name
+    type: enum
+    semantic_uri: orisk:hasLevel1Name
+    description: Basel standardized business line name.
+    nullable: false
+    enum_values:
+      - Corporate Finance
+      - Trading and Sales
+      - Retail Banking
+      - Commercial Banking
+      - Payment and Settlement
+      - Agency Services
+      - Asset Management
+      - Retail Brokerage
+  - name: level2_name
+    type: string
+    semantic_uri: orisk:hasLevel2Name
+    description: Internal sub-division of the business line, if applicable.
+    nullable: true
+  - name: description
+    type: text
+    semantic_uri: orisk:hasDescription
+    description: Narrative description of activities in scope.
+    nullable: true
+  - name: basel_beta_factor
+    type: decimal
+    semantic_uri: orisk:hasBetaFactor
+    description: Basel II Standardized Approach beta factor for this business line.
+    nullable: true
+    unit: ratio

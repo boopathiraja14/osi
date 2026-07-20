@@ -1,0 +1,64 @@
+table: key_risk_indicators
+semantic_type: orisk:KeyRiskIndicator
+description: >
+  Key Risk Indicators (KRIs) tracked over time as early-warning metrics
+  linked to specific scenarios, with red/amber/green thresholds.
+grain: One row per (kri_id, measurement_date) observation.
+primary_key: kri_id
+foreign_keys:
+  - column: scenario_id
+    references: scenario_inventory.scenario_id
+tags: [kri, monitoring, early-warning]
+
+columns:
+  - name: kri_id
+    type: string
+    semantic_uri: orisk:hasKriId
+    description: Unique identifier for the KRI series.
+    nullable: false
+  - name: scenario_id
+    type: string
+    semantic_uri: orisk:monitorsScenario
+    description: Foreign key to the scenario this KRI provides early warning for.
+    nullable: false
+  - name: kri_name
+    type: string
+    semantic_uri: orisk:hasKriName
+    description: Short name of the indicator (e.g. "System downtime minutes/month").
+    nullable: false
+  - name: metric_description
+    type: text
+    semantic_uri: orisk:hasMetricDescription
+    description: How the metric is calculated/sourced.
+    nullable: true
+  - name: threshold_green
+    type: decimal
+    semantic_uri: orisk:hasGreenThreshold
+    description: Upper bound of acceptable ("green") range.
+    nullable: true
+  - name: threshold_amber
+    type: decimal
+    semantic_uri: orisk:hasAmberThreshold
+    description: Upper bound of the warning ("amber") range.
+    nullable: true
+  - name: threshold_red
+    type: decimal
+    semantic_uri: orisk:hasRedThreshold
+    description: Threshold above which the indicator is in breach ("red").
+    nullable: true
+  - name: current_value
+    type: decimal
+    semantic_uri: orisk:hasCurrentValue
+    description: Latest observed value of the metric.
+    nullable: false
+  - name: measurement_date
+    type: date
+    semantic_uri: orisk:hasMeasurementDate
+    description: Date the value was measured/reported.
+    nullable: false
+  - name: trend
+    type: enum
+    semantic_uri: orisk:hasTrend
+    description: Direction of movement versus the prior period.
+    nullable: true
+    enum_values: [improving, stable, deteriorating]

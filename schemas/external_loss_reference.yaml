@@ -1,0 +1,65 @@
+table: external_loss_reference
+semantic_type: orisk:ExternalLossEvent
+description: >
+  External loss event reference data (e.g. ORX consortium data, public loss
+  databases) used to benchmark and calibrate scenario severity estimates,
+  especially for low-frequency/high-severity tail events with sparse
+  internal history.
+grain: One row per externally-sourced loss event.
+primary_key: ext_event_id
+foreign_keys:
+  - column: event_type_id
+    references: event_type_taxonomy.event_type_id
+  - column: business_line_id
+    references: business_line_taxonomy.business_line_id
+tags: [external-data, benchmarking, orx, tail-risk]
+
+columns:
+  - name: ext_event_id
+    type: string
+    semantic_uri: orisk:hasExternalEventId
+    description: Unique identifier for the external event record.
+    nullable: false
+  - name: source
+    type: enum
+    semantic_uri: orisk:hasDataSource
+    description: Origin of the external record.
+    nullable: false
+    enum_values: [orx_consortium, public_disclosure, regulatory_filing, other]
+  - name: event_type_id
+    type: string
+    semantic_uri: orisk:hasEventType
+    description: Foreign key to the classifying event type.
+    nullable: false
+  - name: business_line_id
+    type: string
+    semantic_uri: orisk:hasBusinessLine
+    description: Foreign key to the affected business line.
+    nullable: true
+  - name: region
+    type: string
+    semantic_uri: orisk:hasRegion
+    description: Geographic region of the reporting institution.
+    nullable: true
+  - name: loss_amount_usd
+    type: decimal
+    semantic_uri: orisk:hasLossAmountUsd
+    description: Loss amount normalized to USD.
+    nullable: false
+    unit: currency
+  - name: event_date
+    type: date
+    semantic_uri: orisk:hasEventDate
+    description: Date of the external event.
+    nullable: false
+  - name: description
+    type: text
+    semantic_uri: orisk:hasDescription
+    description: Narrative description (anonymized per consortium rules where applicable).
+    nullable: true
+  - name: scaling_factor
+    type: decimal
+    semantic_uri: orisk:hasScalingFactor
+    description: Factor applied to scale the external loss to the reporting institution's size (e.g. revenue-based scaling).
+    nullable: true
+    unit: ratio

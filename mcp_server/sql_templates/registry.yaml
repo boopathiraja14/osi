@@ -1,0 +1,201 @@
+# =============================================================================
+# SQL Agent Template Registry
+# =============================================================================
+# Design notes for whoever builds an LLM SQL agent on top of this MCP server:
+#
+# 1. SAFETY: templates use DuckDB *named parameters* ($param_name), never raw
+#    string interpolation. The agent must NEVER string-concatenate user input
+#    into the .sql text. Instead it calls the `render_sql_template` /
+#    `run_sql_template` MCP tool with a `params` dict; the server binds those
+#    values through DuckDB's parameterized execute() call. This prevents SQL
+#    injection even if the "value" a user supplies looks like SQL.
+# 2. OPTIONAL FILTERS: parameters documented as nullable are designed to be
+#    passed as SQL NULL (Python None) to mean "no filter" - the templates use
+#    the `($param IS NULL OR column = $param)` pattern throughout so the
+#    agent does not need to conditionally rewrite the SQL string.
+# 3. EACH ENTRY BELOW documents: description, the tables it reads (so the
+#    agent/orchestrator knows required grants), the parameter contract
+#    (name, type, required, nullable-means, default), and expected output
+#    columns, so an LLM can decide which template answers a given question
+#    without needing to read the raw SQL first.
+# =============================================================================
+
+templates:
+
+  - name: expected_loss_by_scenario
+    file: expected_loss_by_scenario.sql
+    description: >
+      Ranks approved scenarios by modeled expected annual loss
+      (frequency x mean severity, assuming lognormal severity).
+      Use for "which scenarios drive the most expected loss" questions.
+    reads_tables: [scenario_inventory, loss_distribution_parameters]
+    parameters:
+      - {name: business_line_id, type: string, required: false, nullable_means: "no business-line filter", default: null}
+      - {name: event_type_id,    type: string, required: false, nullable_means: "no event-type filter",    default: null}
+      - {name: limit,            type: integer, required: false, default: 25}
+    output_columns:
+      - scenario_id
+      - title
+      - event_type_id
+      - business_line_id
+      - annual_frequency
+      - mean_severity
+      - expected_annual_loss
+      - fit_date
+
+  - name: top_scenarios_by_capital_contribution
+    file: top_scenarios_by_capital_contribution.sql
+    description: >
+      Ranks scenarios in the risk register by allocated capital
+      contribution. Use for board/committee "biggest capital drivers" and
+      risk-appetite breach reporting.
+    reads_tables: [risk_register, scenario_inventory]
+    parameters:
+      - {name: appetite_status, type: "enum[within_appetite,near_limit,breach]", required: false, nullable_means: "all statuses", default: null}
+      - {name: limit, type: integer, required: false, default: 25}
+    output_columns:
+      - scenario_id
+      - title
+      - business_line_id
+      - residual_risk_rating
+      - expected_annual_loss
+      - unexpected_loss_var_99_9
+      - capital_contribution
+      - risk_appetite_status
+      - last_reviewed
+
+  - name: control_gap_analysis
+    file: control_gap_analysis.sql
+    description: >
+      Finds weak or stale controls (ineffective/partially_effective ratings,
+      or not tested since a cutoff date). Use for remediation prioritization
+      and control-testing backlog questions.
+    reads_tables: [control_assessment, scenario_inventory]
+    parameters:
+      - {name: stale_before_date, type: date, required: true, note: "controls last tested before this date are flagged"}
+      - {name: business_line_id, type: string, required: false, nullable_means: "no business-line filter", default: null}
+    output_columns:
+      - scenario_id
+      - title
+      - control_id
+      - control_name
+      - control_type
+      - design_effectiveness
+      - operating_effectiveness
+      - last_tested_date
+      - owner
+
+  - name: loss_event_trend
+    file: loss_event_trend.sql
+    description: >
+      Aggregates internal loss events into a time-series by event type and
+      business line. Use for "how has our loss experience trended" and MI
+      pack chart questions.
+    reads_tables: [internal_loss_events]
+    parameters:
+      - {name: date_trunc_unit, type: "enum[month,quarter,year]", required: true}
+      - {name: start_date, type: date, required: true}
+      - {name: end_date, type: date, required: true}
+      - {name: event_type_id, type: string, required: false, nullable_means: "no event-type filter", default: null}
+      - {name: business_line_id, type: string, required: false, nullable_means: "no business-line filter", default: null}
+    output_columns:
+      - period
+      - event_type_id
+      - business_line_id
+      - event_count
+      - total_gross_loss
+      - total_net_loss
+      - avg_net_loss
+
+  - name: kri_breach_summary
+    file: kri_breach_summary.sql
+    description: >
+      Latest KRI reading per indicator classified against RAG thresholds.
+      Use for "which KRIs are currently in breach / amber" questions.
+    reads_tables: [key_risk_indicators]
+    parameters:
+      - {name: scenario_id, type: string, required: false, nullable_means: "all scenarios", default: null}
+      - {name: status_filter, type: "enum[red,amber,green]", required: false, nullable_means: "all statuses", default: null}
+    output_columns:
+      - kri_id
+      - scenario_id
+      - kri_name
+      - current_value
+      - threshold_green
+      - threshold_amber
+      - threshold_red
+      - trend
+      - measurement_date
+      - breach_status
+
+  - name: scenario_backtest_vs_actuals
+    file: scenario_backtest_vs_actuals.sql
+    description: >
+      Compares expert-judgment severity ranges against actual internal loss
+      events linked to a scenario. Use for scenario-quality-assurance /
+      annual re-assessment questions ("are our scenarios still realistic").
+    reads_tables: [scenario_assessment, scenario_inventory, internal_loss_events]
+    parameters:
+      - {name: lookback_start_date, type: date, required: true}
+      - {name: risk_lens, type: "enum[inherent,residual]", required: true, default: residual}
+    output_columns:
+      - scenario_id
+      - title
+      - severity_min
+      - severity_likely
+      - severity_max
+      - inherent_or_residual
+      - actual_event_count
+      - actual_min_loss
+      - actual_avg_loss
+      - actual_max_loss
+      - exceeds_assessed_max
+
+  - name: external_benchmark_comparison
+    file: external_benchmark_comparison.sql
+    description: >
+      Compares internal scenario tail severity assumptions against
+      externally-scaled loss percentiles for the same event type. Use for
+      "are our tail assumptions conservative enough" challenge questions.
+    reads_tables: [scenario_inventory, event_type_taxonomy, scenario_assessment, external_loss_reference]
+    parameters:
+      - {name: event_type_id, type: string, required: true}
+      - {name: ignore_business_line, type: boolean, required: false, default: true, note: "true broadens the external comparison set across all business lines"}
+    output_columns:
+      - level1_name
+      - scenario_id
+      - title
+      - internal_assessed_max
+      - p50_external_scaled_loss
+      - p90_external_scaled_loss
+      - p99_external_scaled_loss
+      - external_event_count
+
+  - name: scenario_full_profile
+    file: scenario_full_profile.sql
+    description: >
+      Single-scenario "360 view" joining inventory, latest assessment,
+      latest fitted distribution, and latest register entry. Use when a
+      user asks about one specific scenario by ID or name.
+    reads_tables: [scenario_inventory, event_type_taxonomy, business_line_taxonomy, scenario_assessment, loss_distribution_parameters, risk_register]
+    parameters:
+      - {name: scenario_id, type: string, required: true}
+    output_columns:
+      - scenario_id
+      - title
+      - description
+      - owner
+      - status
+      - event_type
+      - business_line
+      - frequency_estimate_per_year
+      - severity_min
+      - severity_likely
+      - severity_max
+      - inherent_or_residual
+      - frequency_distribution
+      - severity_distribution
+      - residual_risk_rating
+      - expected_annual_loss
+      - unexpected_loss_var_99_9
+      - risk_appetite_status

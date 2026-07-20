@@ -1,0 +1,73 @@
+table: scenario_inventory
+semantic_type: orisk:RiskScenario
+description: >
+  Master catalog of operational risk scenarios identified for scenario
+  analysis. Each scenario represents a plausible-but-severe tail event used
+  to estimate potential frequency/severity of loss beyond internal loss
+  history.
+grain: One row per distinct scenario.
+primary_key: scenario_id
+foreign_keys:
+  - column: event_type_id
+    references: event_type_taxonomy.event_type_id
+  - column: business_line_id
+    references: business_line_taxonomy.business_line_id
+tags: [scenario-analysis, oprisk, basel, workshop]
+
+columns:
+  - name: scenario_id
+    type: string
+    semantic_uri: orisk:hasScenarioId
+    description: Unique identifier for the scenario (e.g. SCN-2026-014).
+    nullable: false
+  - name: title
+    type: string
+    semantic_uri: orisk:hasTitle
+    description: Short scenario name (e.g. "Prolonged core banking outage").
+    nullable: false
+  - name: description
+    type: text
+    semantic_uri: orisk:hasDescription
+    description: Full narrative of the scenario, including plausible chain of events.
+    nullable: false
+  - name: event_type_id
+    type: string
+    semantic_uri: orisk:hasEventType
+    description: Foreign key to the classifying event type.
+    nullable: false
+  - name: business_line_id
+    type: string
+    semantic_uri: orisk:hasBusinessLine
+    description: Foreign key to the affected business line.
+    nullable: false
+  - name: causes
+    type: text
+    semantic_uri: orisk:hasRootCause
+    description: Root cause(s) that could give rise to the scenario.
+    nullable: true
+  - name: triggers
+    type: text
+    semantic_uri: orisk:hasTrigger
+    description: Triggering event(s)/conditions.
+    nullable: true
+  - name: owner
+    type: string
+    semantic_uri: orisk:hasOwner
+    description: Business owner accountable for the scenario assessment.
+    nullable: false
+  - name: status
+    type: enum
+    semantic_uri: orisk:hasStatus
+    description: Lifecycle status of the scenario.
+    nullable: false
+    enum_values: [draft, under_review, approved, retired]
+  - name: created_date
+    type: date
+    semantic_uri: orisk:hasCreatedDate
+    description: Date the scenario was first added to the inventory.
+    nullable: false
+  - name: review_date
+    type: date
+    semantic_uri: orisk:hasReviewDate
+    description: Date of next scheduled re-assessment (typically annual).
+    nullable: true

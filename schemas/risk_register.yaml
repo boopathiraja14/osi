@@ -1,0 +1,71 @@
+table: risk_register
+semantic_type: orisk:RiskRegisterEntry
+description: >
+  Aggregated, committee-facing risk register entry per scenario, combining
+  inherent/residual risk ratings with modeled capital impact (expected loss
+  and unexpected loss / VaR) and risk appetite status. This is the primary
+  reporting table for board/committee scenario analysis output.
+grain: One row per (scenario_id, last_reviewed) snapshot.
+primary_key: register_id
+foreign_keys:
+  - column: scenario_id
+    references: scenario_inventory.scenario_id
+tags: [risk-register, reporting, capital, risk-appetite, board]
+
+columns:
+  - name: register_id
+    type: string
+    semantic_uri: orisk:hasRegisterId
+    description: Unique identifier for this register entry.
+    nullable: false
+  - name: scenario_id
+    type: string
+    semantic_uri: orisk:registersScenario
+    description: Foreign key to the underlying scenario.
+    nullable: false
+  - name: inherent_risk_rating
+    type: enum
+    semantic_uri: orisk:hasInherentRiskRating
+    description: Qualitative inherent risk rating.
+    nullable: false
+    enum_values: [low, medium, high, critical]
+  - name: residual_risk_rating
+    type: enum
+    semantic_uri: orisk:hasResidualRiskRating
+    description: Qualitative residual risk rating (after controls).
+    nullable: false
+    enum_values: [low, medium, high, critical]
+  - name: expected_annual_loss
+    type: decimal
+    semantic_uri: orisk:hasExpectedAnnualLoss
+    description: Modeled mean annual loss (frequency x mean severity).
+    nullable: false
+    unit: currency
+  - name: unexpected_loss_var_99_9
+    type: decimal
+    semantic_uri: orisk:hasUnexpectedLossVar
+    description: Value-at-Risk at the 99.9th percentile, used as the unexpected loss capital estimate.
+    nullable: false
+    unit: currency
+  - name: capital_contribution
+    type: decimal
+    semantic_uri: orisk:hasCapitalContribution
+    description: This scenario's allocated contribution to total operational risk capital.
+    nullable: true
+    unit: currency
+  - name: risk_appetite_status
+    type: enum
+    semantic_uri: orisk:hasRiskAppetiteStatus
+    description: Whether the residual risk is within board-approved risk appetite.
+    nullable: false
+    enum_values: [within_appetite, near_limit, breach]
+  - name: last_reviewed
+    type: date
+    semantic_uri: orisk:hasLastReviewed
+    description: Date this register entry was last reviewed/approved.
+    nullable: false
+  - name: next_review_date
+    type: date
+    semantic_uri: orisk:hasNextReviewDate
+    description: Date of next scheduled review.
+    nullable: true

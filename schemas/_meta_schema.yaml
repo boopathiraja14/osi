@@ -1,0 +1,52 @@
+# =============================================================================
+# Semantic Interchange Meta-Schema  (spec version 1.0)
+# =============================================================================
+# NOTE ON FORMAT:
+# "Apache Ossie" is not a recognized semantic-interchange standard. This
+# project instead implements an open, vendor-neutral pattern assembled from
+# established open standards, so it can be validated/consumed by common OSS
+# tooling without a proprietary dependency:
+#
+#   - Column/type/nullability/FK structure -> modeled like Apache Atlas
+#     "typedefs" (AtlasStructDef / AtlasEntityDef), expressed in YAML instead
+#     of Atlas's native JSON, for human readability and git-diffability.
+#   - Every table and column carries a `semantic_uri` (a CURIE) that resolves
+#     into the OWL ontology at ontology/operational_risk_ontology.ttl
+#     (W3C OWL/RDF standard), so the same table can be re-serialized as
+#     JSON Schema, Atlas typedefs, or RDF via ontology/mappings.yaml without
+#     lossy re-authoring.
+#
+# Every file in schemas/*.yaml (other than this one) conforms to the
+# structure below.
+# =============================================================================
+
+spec_version: "1.0"
+
+required_top_level_keys:
+  - table          # string: physical/logical table name (snake_case)
+  - semantic_type  # string: CURIE into ontology, e.g. orisk:RiskScenario
+  - description    # string: human-readable purpose of the table
+  - primary_key    # string or list[string]
+  - columns        # list[ColumnDef]
+
+optional_top_level_keys:
+  - foreign_keys       # list[{column, references}]
+  - tags               # list[string] - free-text facets for semantic search
+  - grain              # string: what one row represents
+  - retention_policy   # string
+  - source_system      # string
+
+column_def_fields:
+  name:          {required: true, type: string}
+  type:          {required: true, type: "enum[string,integer,decimal,date,datetime,boolean,text,enum]"}
+  semantic_uri:  {required: true, type: string, note: "CURIE, namespace 'orisk:' defined in ontology/operational_risk_ontology.ttl"}
+  description:   {required: true, type: string}
+  nullable:      {required: true, type: boolean}
+  unit:          {required: false, type: string, note: "e.g. USD, per-year, percent"}
+  enum_values:   {required: false, type: list, note: "only for type: enum"}
+  pii:           {required: false, type: boolean, default: false}
+
+namespaces:
+  orisk: "http://example.org/ontology/oprisk#"
+  skos: "http://www.w3.org/2004/02/skos/core#"
+  owl: "http://www.w3.org/2002/07/owl#"

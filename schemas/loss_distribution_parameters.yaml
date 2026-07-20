@@ -1,0 +1,68 @@
+table: loss_distribution_parameters
+semantic_type: orisk:LossDistributionParameters
+description: >
+  Fitted statistical distribution parameters (frequency and severity) derived
+  from scenario assessments and/or loss data, used as inputs to Monte Carlo
+  simulation / Loss Distribution Approach (LDA) capital modeling.
+grain: One row per (scenario_id, fit_date) combination.
+primary_key: param_id
+foreign_keys:
+  - column: scenario_id
+    references: scenario_inventory.scenario_id
+tags: [lda, capital-modeling, monte-carlo, statistics]
+
+columns:
+  - name: param_id
+    type: string
+    semantic_uri: orisk:hasParamId
+    description: Unique identifier for this parameter set.
+    nullable: false
+  - name: scenario_id
+    type: string
+    semantic_uri: orisk:parameterizesScenario
+    description: Foreign key to the scenario being modeled.
+    nullable: false
+  - name: frequency_distribution
+    type: enum
+    semantic_uri: orisk:hasFrequencyDistribution
+    description: Statistical family used to model annual event count.
+    nullable: false
+    enum_values: [poisson, negative_binomial, binomial]
+  - name: frequency_lambda
+    type: decimal
+    semantic_uri: orisk:hasFrequencyLambda
+    description: Rate parameter (lambda) of the frequency distribution.
+    nullable: false
+    unit: events/year
+  - name: severity_distribution
+    type: enum
+    semantic_uri: orisk:hasSeverityDistribution
+    description: Statistical family used to model per-event loss size.
+    nullable: false
+    enum_values: [lognormal, pareto, generalized_pareto, weibull]
+  - name: severity_mu
+    type: decimal
+    semantic_uri: orisk:hasSeverityMu
+    description: Location/scale parameter of the severity distribution (meaning depends on family).
+    nullable: true
+  - name: severity_sigma
+    type: decimal
+    semantic_uri: orisk:hasSeveritySigma
+    description: Shape/spread parameter of the severity distribution.
+    nullable: true
+  - name: severity_threshold
+    type: decimal
+    semantic_uri: orisk:hasSeverityThreshold
+    description: Minimum loss threshold above which the distribution applies (for GPD/Pareto tail fits).
+    nullable: true
+    unit: currency
+  - name: fit_method
+    type: string
+    semantic_uri: orisk:hasFitMethod
+    description: Method used to fit parameters (e.g. maximum_likelihood, method_of_moments, bayesian_expert_elicitation).
+    nullable: false
+  - name: fit_date
+    type: date
+    semantic_uri: orisk:hasFitDate
+    description: Date the parameters were last fitted/refreshed.
+    nullable: false

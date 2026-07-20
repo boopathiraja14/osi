@@ -1,0 +1,82 @@
+table: internal_loss_events
+semantic_type: orisk:LossEvent
+description: >
+  Actual internal operational risk loss events captured through the loss
+  data collection process, used to validate/back-test scenario estimates
+  and to calibrate loss distribution parameters.
+grain: One row per discrete loss event.
+primary_key: event_id
+foreign_keys:
+  - column: event_type_id
+    references: event_type_taxonomy.event_type_id
+  - column: business_line_id
+    references: business_line_taxonomy.business_line_id
+  - column: scenario_id
+    references: scenario_inventory.scenario_id
+tags: [loss-data, actuals, backtesting]
+
+columns:
+  - name: event_id
+    type: string
+    semantic_uri: orisk:hasEventId
+    description: Unique identifier for the loss event.
+    nullable: false
+  - name: event_type_id
+    type: string
+    semantic_uri: orisk:hasEventType
+    description: Foreign key to the classifying event type.
+    nullable: false
+  - name: business_line_id
+    type: string
+    semantic_uri: orisk:hasBusinessLine
+    description: Foreign key to the affected business line.
+    nullable: false
+  - name: scenario_id
+    type: string
+    semantic_uri: orisk:relatesToScenario
+    description: Optional link to a related scenario, if the event matches an identified scenario.
+    nullable: true
+  - name: discovery_date
+    type: date
+    semantic_uri: orisk:hasDiscoveryDate
+    description: Date the loss event was discovered/reported.
+    nullable: false
+  - name: occurrence_date
+    type: date
+    semantic_uri: orisk:hasOccurrenceDate
+    description: Date the loss event actually occurred (may precede discovery).
+    nullable: true
+  - name: gross_loss_amount
+    type: decimal
+    semantic_uri: orisk:hasGrossLossAmount
+    description: Total loss before recoveries/insurance.
+    nullable: false
+    unit: currency
+  - name: recovery_amount
+    type: decimal
+    semantic_uri: orisk:hasRecoveryAmount
+    description: Amount recovered (insurance, legal settlement, etc.).
+    nullable: true
+    unit: currency
+  - name: net_loss_amount
+    type: decimal
+    semantic_uri: orisk:hasNetLossAmount
+    description: gross_loss_amount minus recovery_amount.
+    nullable: false
+    unit: currency
+  - name: currency
+    type: string
+    semantic_uri: orisk:hasCurrency
+    description: ISO 4217 currency code.
+    nullable: false
+  - name: description
+    type: text
+    semantic_uri: orisk:hasDescription
+    description: Narrative of what happened.
+    nullable: true
+  - name: status
+    type: enum
+    semantic_uri: orisk:hasStatus
+    description: Case status.
+    nullable: false
+    enum_values: [open, closed, under_investigation]
