@@ -1,0 +1,18 @@
+Semantic model
+(:SemanticModel)-[:HAS_DATASET]->(:Dataset)-[:READS_FROM]->(:Table)
+(:Dataset)-[:HAS_FIELD]->(:Field)-[:USES_COLUMN]->(:Column)<-[:HAS_COLUMN]-(:Table)
+(:Join)-[:FROM]->(:Dataset), (:Join)-[:TO]->(:Dataset)
+(:Dataset)-[:JOINS_TO {condition, cardinality}]->(:Dataset)   shortcut for path finding
+(:Metric)-[:DEFINED_ON]->(:Dataset)                           dataset-scoped metrics
+(:Metric)-[:USES_FIELD]->(:Field)
+(:Metric)-[:USES_METRIC]->(:Metric)                           AGG(dataset.metric)
+(:Metric)-[:APPLIES_FILTER]->(:Filter)-[:USES_FIELD]->(:Field)
+
+Ontology
+(:Concept)-[:EXTENDS]->(:Concept)
+(:OntologyRelation)-[:FIRST_ROLE]->(:Concept)
+(:OntologyRelation)-[:ROLE {name}]->(:Concept)
+
+Mapping
+(:Concept)-[:MAPPED_TO {expression}]->(:Field)
+(:Metric)-[:MEASURES]->(:Concept)                             derived after loading
